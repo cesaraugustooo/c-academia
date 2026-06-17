@@ -3,226 +3,16 @@
 #include <conio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 #define TF 100
-#define NL 50
+#define NL 50 
 #define ML 50
-
-// --- MENUS ---
-void exibirMenu() {
-    system("cls");
-    printf("---------------------------------\n");
-    printf("         MENU PRINCIPAL          \n");
-    printf("---------------------------------\n");
-    printf("     1 - Cadastro               |\n");
-    printf("     2 - Exclusao               |\n");
-    printf("     3 - Lancamento             |\n");
-    printf("     4 - Relatorio              |\n");
-    printf("     5 - Finalizar              |\n");
-    printf("     6 - Sair                   |\n");
-    printf("---------------------------------\n");
-    printf("Escolha uma opcao: ");
-}
-
-void exibirMenu2() {
-    system("cls");
-    printf("---------------------------------\n");
-    printf("---------------------------------\n");
-    printf("|    1 - Instrutor              |\n");
-    printf("|    2 - Aluno                  |\n");
-    printf("|    3 - Modalidade             |\n");
-    printf("|    4 - Retornar               |\n");
-    printf("---------------------------------\n");
-    printf("Escolha uma opcao: ");
-}
-
-int buscarInstrutor(int codInstrutorVetor[], int TL, int codigo) {
-    int i;
-    for(i = 0; i < TL; i++) {
-        if(codInstrutorVetor[i] == codigo) return i;
-    }
-    return -1;
-}
-
-int buscarModalidade(int codModalidadeVetor[], int TL, int codigo) {
-    int i;
-    for(i = 0; i < TL; i++) {
-        if(codModalidadeVetor[i] == codigo) return i;
-    }
-    return -1;
-}
-
-int buscarAluno(char cpfAlunoVetor[][15], int TL, char cpf[]) {
-    int i;
-    for(i = 0; i < TL; i++) {
-        if(strcmp(cpfAlunoVetor[i], cpf) == 0) return i;
-    }
-    return -1;
-}
-
-void cadastrarInstrutor(int codInstrutorVetor[], char nomeInstrutorVetor[][NL], int *TL) {
-    char nomeInstrutor[NL];
-    int codInstrutor;
-    int pos;
-
-    if (*TL >= TF) {
-        printf("\nLimite de instrutores atingido!\n");
-        getch();
-        
-        return;
-    }
-
-    printf("\n--- CADASTRO DE INSTRUTOR ---\n");
-    printf("Digite o codigo do instrutor: ");
-    while(scanf(" %d", &codInstrutor) != 1) {
-        while(getchar() != '\n');
-        printf("Codigo Invalido! Digite novamente: ");
-    }
-    
-    pos = buscarInstrutor(codInstrutorVetor, *TL, codInstrutor);
-    if(pos != -1) {
-        printf("\nCodigo ja cadastrado! (Instrutor: %s)\n", nomeInstrutorVetor[pos]);
-        getch();
-        return;
-    }
-
-    printf("Digite o nome do instrutor: ");
-    scanf(" ");
-    fgets(nomeInstrutor, NL, stdin);
-    nomeInstrutor[strcspn(nomeInstrutor, "\n")] = '\0';
-
-    codInstrutorVetor[*TL] = codInstrutor;
-    strcpy(nomeInstrutorVetor[*TL], nomeInstrutor);
-    (*TL)++;
-
-    printf("\nInstrutor cadastrado com sucesso!\n");
-    getch();
-}
-
-void cadastrarModalidade(int codModalidade[], char nomeModalidade[][ML], float valorAula[], int *TL) {
-    int codigo, pos;
-    char nome[ML];
-    float valor;
-
-    if (*TL >= TF) {
-        printf("\nLimite de modalidades atingido!\n");
-        getch();
-        return;
-    }
-
-    printf("\n--- CADASTRO DE MODALIDADE ---\n");
-    printf("Digite o codigo da modalidade: ");
-    scanf(" %d", &codigo);
-
-    pos = buscarModalidade(codModalidade, *TL, codigo);
-    if(pos != -1) {
-        printf("\nModalidade ja existente: %s\n", nomeModalidade[pos]);
-        getch();
-        return;
-    }
-
-    printf("Digite o nome/descricao da modalidade: ");
-    scanf(" ");
-    fgets(nome, ML, stdin);
-    nome[strcspn(nome, "\n")] = '\0';
-
-    printf("Digite o valor da aula/mensalidade: ");
-    scanf(" %f", &valor);
-
-    codModalidade[*TL] = codigo;
-    strcpy(nomeModalidade[*TL], nome);
-    valorAula[*TL] = valor;
-    (*TL)++;
-
-    printf("\nModalidade cadastrada com sucesso!\n");
-    getch();
-}
-
-void cadastrarAluno(char cpfAluno[][15], char nomeAluno[][NL], int diaVencimento[], float valorMensalidade[], int *TL, int codModalidade[], char nomeModalidade[][ML], float valorAula[], int TLmodalidade) {
-    char cpf[15], nome[NL];
-    int dia, pos, opt, codMod, posMod;
-    float totalSoma = 0;
-
-    if (*TL >= TF) {
-        printf("\nLimite de alunos atingido!\n");
-        getch();
-        return;
-    }
-
-    printf("\n--- CADASTRO DE ALUNO ---\n");
-    printf("Digite o CPF do aluno (ex: 111.111.111-11): ");
-    scanf(" ");
-    fgets(cpf, 15, stdin);
-    cpf[strcspn(cpf, "\n")] = '\0';
-
-    pos = buscarAluno(cpfAluno, *TL, cpf);
-    if(pos != -1) {
-        printf("\nAluno com este CPF ja existe: %s\n", nomeAluno[pos]);
-        getch();
-        return;
-    }
-
-    printf("Digite o nome do aluno: ");
-    fgets(nome, NL, stdin);
-    nome[strcspn(nome, "\n")] = '\0';
-
-    printf("Digite o dia de vencimento da mensalidade (1-31): ");
-    scanf(" %d", &dia);
-
-    if(TLmodalidade == 0) {
-        printf("\n[Aviso] Nenhuma modalidade cadastrada no sistema. O valor sera zero.\n");
-    } else {
-        do {
-            printf("\nDigite o codigo da modalidade que o aluno ira praticar: ");
-            scanf(" %d", &codMod);
-            posMod = buscarModalidade(codModalidade, TLmodalidade, codMod);
-            
-            if(posMod != -1) {
-                totalSoma += valorAula[posMod];
-                printf(" %s adicionada (R$ %.2f). Total acumulado: R$ %.2f\n", nomeModalidade[posMod], valorAula[posMod], totalSoma);
-            } else {
-                printf("Modalidade nao encontrada!\n");
-            }
-
-            printf("Deseja vincular mais uma modalidade? (1-Sim / 0-Nao): ");
-            scanf(" %d", &opt);
-        } while(opt == 1);
-    }
-
-    strcpy(cpfAluno[*TL], cpf);
-    
-    strcpy(nomeAluno[*TL], nome);
-    
-    diaVencimento[*TL] = dia;
-    valorMensalidade[*TL] = totalSoma;
-    (*TL)++;
-
-    printf("\nAluno cadastrado com sucesso! Valor final da Mensalidade: R$ %.2f\n", totalSoma);
-    getch();
-}
-
-char excluirInstrutor(int codInstrutorVetor[], char nomeInstrutorVetor[][NL], int codigo, int *TL){
-	int pos;
-	
-	pos = buscarInstrutor(codInstrutorVetor, nomeInstrutorVetor, codigo);
-	
-	int encontrou = 0;
-	if(pos != -1){
-		int i;
-		for(i = 0; i < *TL; i++){
-			if(codInstrutorVetor[i] == codigo){
-				
-			}
-		}
-	}
-	
-	return novoArray;
-}
 
 int main() {
     setlocale(LC_ALL, "Portuguese");
-
-    //  Instrutores
+    
+    // Instrutores
     int codInstrutorVetor[TF];
     char nomeInstrutorVetor[TF][NL];
     int TLinstrutor = 0;
@@ -240,49 +30,526 @@ int main() {
     float valorMensalidade[TF];
     int TLaluno = 0;
 
+    // Avaliações 
+    int vLInst[TF];
+    char vLAluno[TF][15];
+    char vLDataAval[TF][15];
+    int TLlancamento = 0;
+
     int menuOpcao1 = 0;
     int menuOpcao2 = 0;
+    int i, pos, encontrou;
+    
+    // Auxiliares Instrutor
+    char nomeInstrutor[NL];
+    int codigoInstrutor;
+    
+    // Auxiliares Modalidade
+    int codigoModAux;
+    char nomeModAux[ML];
+    float valorModAux;
+    
+    // Auxiliares Aluno
+    char cpfAlunoAux[15];
+    char nomeAlunoAux[NL];
+    int diaVencAux;
+    int optModAluno;
+    int codModAluno;
+    int posModAluno;
+    float totalSomaAluno;
+    
+    // Auxiliares Lançamento Avaliação
+    int codInstAval;
+    int posInstAval;
+    int posAlunoAval;
+    char cpfAlunoAval[15];
+    char dataAvalAux[15];
 
-    while (menuOpcao1 != 6) {
-        exibirMenu();
+    while (menuOpcao1 != 5) {
+        // Exibição do Menu Principal
+        system("cls");
+        printf("---------------------------------\n");
+        printf("         MENU PRINCIPAL          \n");
+        printf("---------------------------------\n");
+        printf("     1 - Cadastro                |\n");
+        printf("     2 - Exclusao                |\n");
+        printf("     3 - Lancamento              |\n");
+        printf("     4 - Relatorio               |\n");
+        printf("     5 - Finalizar               |\n");
+        printf("---------------------------------\n");
+        printf("Escolha uma opcao: ");
+
         if (scanf(" %d", &menuOpcao1) != 1) {
             while(getchar() != '\n');
             continue;
         }
 
-        if (menuOpcao1 >= 1 && menuOpcao1 <= 3) {
-
+        if (menuOpcao1 == 1 || menuOpcao1 == 2) {
             menuOpcao2 = 0;
             while (menuOpcao2 != 4) {
-                exibirMenu2();
+                
+                // Exibição do Submenu
+                system("cls");
+                printf("---------------------------------\n");
+                printf("|    1 - Instrutor               |\n");
+                printf("|    2 - Aluno                   |\n");
+                printf("|    3 - Modalidade              |\n");
+                printf("|    4 - Retornar                |\n");
+                printf("---------------------------------\n");
+                printf("Escolha uma opcao: ");
+
                 if (scanf(" %d", &menuOpcao2) != 1) {
                     while(getchar() != '\n');
                     continue;
                 }
 
+                if (menuOpcao2 == 4) break; 
+
+                // ==========================================
+                // ---              CADASTROS             ---
+                // ==========================================
                 if (menuOpcao1 == 1) { 
-                    if (menuOpcao2 == 1) cadastrarInstrutor(codInstrutorVetor, nomeInstrutorVetor, &TLinstrutor);
-                    else if (menuOpcao2 == 2) cadastrarAluno(cpfAluno, nomeAluno, diaVencimento, valorMensalidade, &TLaluno, codModalidade, nomeModalidade, valorAula, TLmodalidade);
-                    else if (menuOpcao2 == 3) cadastrarModalidade(codModalidade, nomeModalidade, valorAula, &TLmodalidade);
+                    
+                    // --- CADASTRO DE INSTRUTOR ---
+                    if (menuOpcao2 == 1) {
+                        if(TLinstrutor < TF) {
+                            do {
+                                encontrou = 0;
+                                
+                                printf("\nDigite o nome do instrutor: ");
+                                scanf(" %49[^\n]", nomeInstrutor);
+                                while(getchar() != '\n');
+                                
+                                for(i = 0; i < TLinstrutor; i++) {
+                                    if(strcmp(nomeInstrutorVetor[i], nomeInstrutor) == 0) encontrou = 1;
+                                }
+                            
+                                printf("\nDigite o codigo do instrutor: ");
+                                scanf("%d", &codigoInstrutor);
+                            
+                                for(i = 0; i < TLinstrutor; i++) {
+                                    if(codigoInstrutor == codInstrutorVetor[i]) encontrou = 1;
+                                }
+                                
+                                if(encontrou) printf("\nInstrutor ja cadastrado!\n");
+                            } while(encontrou);
+        
+        					for ( i = 0; nomeInstrutor[i] != '\0'; i++) {
+							    nomeInstrutor[i] = tolower((unsigned char)nomeInstrutor[i]);
+							}
+        
+                            strcpy(nomeInstrutorVetor[TLinstrutor], nomeInstrutor);
+                            codInstrutorVetor[TLinstrutor] = codigoInstrutor;
+                            TLinstrutor++;
+                            printf("\nInstrutor cadastrado com sucesso!\n");
+                            getch();
+                        } else {
+                            printf("\nVetor de instrutores cheio!\n");
+                            getch();
+                        }
+                    }
+                    
+                    // --- CADASTRO DE ALUNO ---
+                    else if (menuOpcao2 == 2) {
+                        if (TLaluno >= TF) {
+                            printf("\nLimite de alunos atingido!\n");
+                            getch();
+                        } else if(TLmodalidade > 0) {
+                            printf("\n--- CADASTRO DE ALUNO ---\n");
+                            printf("Digite o CPF do aluno (apenas numeros): ");
+                            scanf(" %11[^\n]", cpfAlunoAux);
+							while(getchar() != '\n');
+                            // Busca de CPF Duplicado
+                            pos = -1;
+                            for(i = 0; i < TLaluno; i++) {
+                                if(strcmp(cpfAluno[i], cpfAlunoAux) == 0) {
+                                    pos = i;
+                                    break;
+                                }
+                            }
+
+                            if(pos != -1) {
+                                printf("\nAluno com este CPF ja existe: %s\n", nomeAluno[pos]);
+                                getch();
+                            } else {
+                                printf("Digite o nome do aluno: ");
+                                fgets(nomeAlunoAux, NL, stdin);
+                                nomeAlunoAux[strcspn(nomeAlunoAux, "\n")] = '\0';
+
+                                printf("Digite o dia de vencimento da mensalidade (1-31): ");
+                                scanf(" %d", &diaVencAux);
+
+								while(diaVencAux < 1 || diaVencAux > 31) {
+									printf("Dia deve ser maior que 1 e menor ou igual a 31");
+									printf("Digite o dia de vencimento da mensalidade (1-31): ");
+                                	scanf(" %d", &diaVencAux);
+								}
+
+                                totalSomaAluno = 0;
+                                if(TLmodalidade == 0) {
+                                    printf("\n[Aviso] Nenhuma modalidade cadastrada no sistema. O valor sera zero.\n");
+                                } else {
+                                    do {
+                                        printf("\nDigite o codigo da modalidade que o aluno ira praticar: ");
+                                        scanf(" %d", &codModAluno);
+                                        
+                                        // Busca Modalidade
+                                        posModAluno = -1;
+                                        for(i = 0; i < TLmodalidade; i++) {
+                                            if(codModalidade[i] == codModAluno) {
+                                                posModAluno = i;
+                                                break;
+                                            }
+                                        }
+                                        
+                                        if(posModAluno != -1) {
+                                            totalSomaAluno += valorAula[posModAluno];
+                                            printf(" %s adicionada (R$ %.2f). Total acumulado: R$ %.2f\n", nomeModalidade[posModAluno], valorAula[posModAluno], totalSomaAluno);
+                                        } else {
+                                            printf("Modalidade nao encontrada!\n");
+                                        }
+
+                                        printf("Deseja vincular mais uma modalidade? (1-Sim / 0-Nao): ");
+                                        scanf(" %d", &optModAluno);
+                                    } while(optModAluno == 1);
+                                }
+
+								for ( i = 0; nomeAlunoAux[i] != '\0'; i++) {
+    								nomeAlunoAux[i] = tolower((unsigned char)nomeAlunoAux[i]);
+								}
+
+                                strcpy(cpfAluno[TLaluno], cpfAlunoAux);
+                                strcpy(nomeAluno[TLaluno], nomeAlunoAux);
+                                diaVencimento[TLaluno] = diaVencAux;
+                                valorMensalidade[TLaluno] = totalSomaAluno;
+                                TLaluno++;
+
+                                printf("\nAluno cadastrado com sucesso! Valor final da Mensalidade: R$ %.2f\n", totalSomaAluno);
+                                getch();
+                            }
+                        }else{
+                        	printf("\nCadastre uma modalidade para poder cadastrar um aluno.");
+							getch();
+						}
+                    }
+                    
+                    // --- CADASTRO DE MODALIDADE ---
+                    else if (menuOpcao2 == 3) {
+                        if (TLmodalidade >= TF) {
+                            printf("\nLimite de modalidades atingido!\n");
+                            getch();
+                        } else {
+                            printf("\n--- CADASTRO DE MODALIDADE ---\n");
+                            printf("Digite o codigo da modalidade: ");
+                            scanf(" %d", &codigoModAux);
+
+                            // Busca de Modalidade Duplicada
+                            pos = -1;
+                            for(i = 0; i < TLmodalidade; i++) {
+                                if(codModalidade[i] == codigoModAux) {
+                                    pos = i;
+                                    break;
+                                }
+                            }
+
+                            if(pos != -1) {
+                                printf("\nModalidade ja existente: %s\n", nomeModalidade[pos]);
+                                getch();
+                            } else {
+                                printf("Digite o nome/descricao da modalidade: ");
+                                scanf(" %49[^\n]", nomeModAux);
+
+                                printf("Digite o valor da aula/mensalidade: ");
+                                scanf(" %f", &valorModAux);
+
+								for (i = 0; nomeModAux[i] != '\0'; i++) {
+    								nomeModAux[i] = tolower(nomeModAux[i]);
+								}
+
+                                codModalidade[TLmodalidade] = codigoModAux;
+                                strcpy(nomeModalidade[TLmodalidade], nomeModAux);
+                                valorAula[TLmodalidade] = valorModAux;
+                                TLmodalidade++;
+
+                                printf("\nModalidade cadastrada com sucesso!\n");
+                                getch();
+                            }
+                        }
+                    }
                 } 
+                
+                // ==========================================
+                // ---              EXCLUSÕES             ---
+                // ==========================================
                 else if (menuOpcao1 == 2) {
-                	int codigo;
-                	
-                	printf("Digite o codigo do instrutor a ser deletado: ");
-                	while(scanf(" %d", &codigo)){
-                		printf("Codigo invalido");
-                		while(getchar() != '\n');
-					}
-					
-                	if(menuOpcao2 == 1) nomeInstrutorVetor = excluirInstrutor(codInstrutorVetor,nomeInstrutorVetor, codigo, &TLinstrutor);
+                    
+                    // --- EXCLUSÃO DE INSTRUTOR ---
+                    if(menuOpcao2 == 1) {
+                        printf("\n-----EXCLUSAO DE INSTRUTOR-----\n");
+                        printf("Digite o codigo do instrutor: ");
+                        while(scanf(" %d", &codigoInstrutor) != 1){
+                            printf("\nCodigo invalido! Digite novamente: \n");
+                            while(getchar() != '\n');
+                        }
+                        
+                        // Busca Instrutor para Exclusão
+                        pos = -1;
+                        for(i = 0; i < TLinstrutor; i++) {
+                            if(codInstrutorVetor[i] == codigoInstrutor) {
+                                pos = i;
+                                break;
+                            }
+                        }
+
+                        if(pos == -1){
+                            printf("\nInstrutor com o codigo %d nao encontrado\n", codigoInstrutor);
+                            getch();
+                        } else {
+                            // Remanejamento do Vetor
+                            for(i = pos; i < TLinstrutor - 1; i++){
+                                codInstrutorVetor[i] = codInstrutorVetor[i+1];
+                                strcpy(nomeInstrutorVetor[i], nomeInstrutorVetor[i+1]);
+                            }
+                            TLinstrutor--;
+                            printf("\nInstrutor excluido com sucesso\n");
+                            getch();
+                        }
+                    }
+                    
+                    // --- EXCLUSÃO DE ALUNO ---
+                    else if(menuOpcao2 == 2){
+                        printf("\n-----EXCLUSAO DE ALUNO-----\n");
+                        printf("Digite o CPF do aluno: ");
+                        while(getchar() != '\n');
+                        fgets(cpfAlunoAux, 15, stdin);
+                        cpfAlunoAux[strcspn(cpfAlunoAux, "\n")] = '\0';
+
+                        // Busca Aluno para Exclusão
+                        pos = -1;
+                        for(i = 0; i < TLaluno; i++) {
+                            if(strcmp(cpfAluno[i], cpfAlunoAux) == 0) {
+                                pos = i;
+                                break;
+                            }
+                        }
+                        
+                        if(pos == -1){
+                            printf("\nAluno com o CPF %s nao encontrado\n", cpfAlunoAux);
+                            getch();
+                        } else {
+                            int diaSolicitacao;
+                            printf("Digite o dia atual da solicitacao (1-31): ");
+                            scanf(" %d", &diaSolicitacao);
+
+                            if(diaSolicitacao <= diaVencimento[pos]) {
+                                printf("\nFalha na exclusao! O dia da solicitacao (%d) deve ser superior ao dia do vencimento (%d).\n", diaSolicitacao, diaVencimento[pos]);
+                                getch();
+                            } else {
+                                // Remanejamento do Vetor
+                                for(i = pos; i < TLaluno - 1; i++){
+                                    strcpy(cpfAluno[i], cpfAluno[i + 1]);
+                                    strcpy(nomeAluno[i], nomeAluno[i + 1]);
+                                    diaVencimento[i] = diaVencimento[i + 1];
+                                    valorMensalidade[i] = valorMensalidade[i + 1];
+                                }
+                                TLaluno--;
+                                printf("\nAluno excluido com sucesso.\n");
+                                getch();
+                            }
+                        }
+                    }
+                    
+                    // --- EXCLUSÃO DE MODALIDADE ---
+                    else if(menuOpcao2 == 3){
+                        printf("\n-----EXCLUSAO DE MODALIDADE-----\n");
+                        printf("Digite o codigo da modalidade: ");
+                        while(scanf(" %d", &codigoModAux) != 1){
+                            printf("\nCodigo invalido! Digite novamente:\n");
+                            while(getchar() != '\n');
+                        }
+                        
+                        // Busca Modalidade para Exclusão
+                        pos = -1;
+                        for(i = 0; i < TLmodalidade; i++) {
+                            if(codModalidade[i] == codigoModAux) {
+                                pos = i;
+                                break;
+                            }
+                        }
+
+                        if(pos == -1){
+                            printf("\nModalidade com o codigo %d nao encontrada\n", codigoModAux);
+                            getch();
+                        } else {
+                            // Remanejamento do Vetor
+                            for(i = pos; i < TLmodalidade - 1; i++){
+                                codModalidade[i] = codModalidade[i+1];
+                                valorAula[i] = valorAula[i+1];
+                                strcpy(nomeModalidade[i], nomeModalidade[i+1]);
+                            }
+                            TLmodalidade--;
+                            printf("\nModalidade excluida com sucesso\n");
+                            getch();
+                        }
+                    }
                 }
             }
         } 
-        else if (menuOpcao1 == 4) {
+        
+        // ==========================================
+        // ---             LANÇAMENTO             ---
+        // ==========================================
+        else if (menuOpcao1 == 3) {
+            if (TLlancamento >= TF) {
+                printf("\nLimite de avaliacoes atingido!\n");
+                getch();
+            } else {
+                printf("\n--- LANCAMENTO DE AVALIACAO FISICA ---\n");
+                
+                printf("Digite o codigo do instrutor: ");
+                scanf(" %d", &codInstAval);
+                
+                // Busca Instrutor
+                posInstAval = -1;
+                for(i = 0; i < TLinstrutor; i++) {
+                    if(codInstrutorVetor[i] == codInstAval) {
+                        posInstAval = i;
+                        break;
+                    }
+                }
+                
+                if(posInstAval == -1) {
+                    printf("Nao foi possivel realizar o lancamento. Instrutor não encontrado!\n");
+                    getch();
+                } else {
+                    printf("Digite o CPF do aluno: ");
+                    scanf(" ");
+                    fgets(cpfAlunoAval, 15, stdin);
+                    cpfAlunoAval[strcspn(cpfAlunoAval, "\n")] = '\0';
+                    
+                    // Busca Aluno
+                    posAlunoAval = -1;
+                    for(i = 0; i < TLaluno; i++) {
+                        if(strcmp(cpfAluno[i], cpfAlunoAval) == 0) {
+                            posAlunoAval = i;
+                            break;
+                        }
+                    }
+
+                    if(posAlunoAval == -1) {
+                        printf("Nao foi possivel realizar o lancamento. Aluno não encontrado!\n");
+                        getch();
+                    } else {
+                        printf("Digite a data da avaliacao (DD/MM/AAAA): ");
+                        scanf(" ");
+                        fgets(dataAvalAux, 15, stdin);
+                        dataAvalAux[strcspn(dataAvalAux, "\n")] = '\0';
+
+                        vLInst[TLlancamento] = codInstAval;
+                        strcpy(vLAluno[TLlancamento], cpfAlunoAval);
+                        strcpy(vLDataAval[TLlancamento], dataAvalAux);
+                        TLlancamento++;
+
+                        printf("\nAvaliacao lancada com sucesso!\n");
+                        getch();
+                    }
+                }
+            }
         } 
+        
+        // ==========================================
+        // ---             RELATÓRIOS             ---
+        // ==========================================
+       else if (menuOpcao1 == 4) {
+            int opcRelatorio = 0;
+            while(opcRelatorio != 6) {
+                
+                // Exibição do Menu Relatórios
+                system("cls");
+                printf("--------------------------------------\n");
+                printf("|         MENU DE RELATORIOS          |\n");
+                printf("--------------------------------------\n");
+                printf("| 1 - Listagem de Alunos e Valores   |\n");
+                printf("| 2 - Listagem de Instrutores        |\n");
+                printf("| 3 - Listagem de Modalidades        |\n");
+                printf("| 4 - Historico de Avaliacoes Fisicas|\n");
+                printf("| 5 - Balanco Financeiro Mensal      |\n");
+                printf("| 6 - Retornar                       |\n");
+                printf("--------------------------------------\n");
+                printf("Escolha uma opcao: ");
+                
+                scanf(" %d", &opcRelatorio);
+
+                if(opcRelatorio == 1) {
+                    printf("\n--- RELATORIO DE ALUNOS ---\n");
+                    printf("CPF\t\t| NOME\t\t| DIA VENC.\t| VALOR(R$)\n");
+                    printf("------------------------------------------------------------\n");
+                    for(i = 0; i < TLaluno; i++) {
+                        printf("%s\t| %s\t| %d\t\t| R$ %.2f\n", cpfAluno[i], nomeAluno[i], diaVencimento[i], valorMensalidade[i]);
+                    }
+                    getch();
+                } else if(opcRelatorio == 2) {
+                    printf("\n--- RELATORIO DE INSTRUTORES ---\n");
+                    printf("CODIGO\t| NOME\n");
+                    printf("------------------------------------\n");
+                    for(i = 0; i < TLinstrutor; i++) {
+                        printf("%d\t| %s\n", codInstrutorVetor[i], nomeInstrutorVetor[i]);
+                    }
+                    getch();
+                } else if(opcRelatorio == 3) {
+                    printf("\n--- RELATORIO DE MODALIDADES ---\n");
+                    printf("CODIGO\t| DESCRICAO\t| VALOR(R$)\n");
+                    printf("------------------------------------\n");
+                    for(i = 0; i < TLmodalidade; i++) {
+                        printf("%d\t| %s\t| R$ %.2f\n", codModalidade[i], nomeModalidade[i], valorAula[i]);
+                    }
+                    getch();
+                } else if(opcRelatorio == 4) {
+                    printf("\n--- HISTORICO DE AVALIACOES FISICAS ---\n");
+                    printf("INSTRUTOR\t\t| ALUNO\t\t| DATA\n");
+                    printf("------------------------------------------------------------\n");
+                    int j;
+                    for(j = 0; j < TLlancamento; j++) {
+                        
+                        // Busca Instrutor
+                        int posI = -1;
+                        for(i = 0; i < TLinstrutor; i++) {
+                            if(codInstrutorVetor[i] == vLInst[j]) {
+                                posI = i;
+                                break;
+                            }
+                        }
+                        
+                        // Busca Aluno
+                        int posA = -1;
+                        for(i = 0; i < TLaluno; i++) {
+                            if(strcmp(cpfAluno[i], vLAluno[j]) == 0) {
+                                posA = i;
+                                break;
+                            }
+                        }
+                        
+                        char nInstrutor[NL] = "Desconhecido";
+                        char nAluno[NL] = "Desconhecido";
+                        
+                        if(posI != -1) strcpy(nInstrutor, nomeInstrutorVetor[posI]);
+                        if(posA != -1) strcpy(nAluno, nomeAluno[posA]);
+
+                        printf("%s\t| %s\t| %s\n", nInstrutor, nAluno, vLDataAval[j]);
+                    }
+                    getch();
+                } else if(opcRelatorio == 5) {
+                    float receita = 0;
+                    for(i = 0; i < TLaluno; i++) receita += valorMensalidade[i];
+                    printf("\n--- BALANCO FINANCEIRO ---\n");
+                    printf("Total de Alunos Matriculados: %d\n", TLaluno);
+                    printf("Receita Total por Mes: R$ %.2f\n", receita);
+                    getch();
+                }
+            }
+        }
         else if (menuOpcao1 == 5) {
             printf("\nSistema Finalizado.\n");
-            break;
         }
     }
 
